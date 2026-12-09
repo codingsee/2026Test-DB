@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>수행평가 2 리스트와 집합</title>
+<title>수행평가 3 원형 큐</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -81,11 +81,12 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
 .sc div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
 .sc b{display:block;font-size:26px}
 .sc .t{background:var(--ac);color:#fff}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.prog div{font-size:12px}.it{width:38px;height:38px}.sc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cq .lst{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.it.nil{background:none;border:2px dashed var(--line);color:var(--mut)}.mk{display:flex;flex-direction:column;align-items:center;font-size:12px;min-height:36px;line-height:1.4}.fm{color:var(--se)}.rm{color:light-dark(#d9480f,#ff922b)}.wrap{font-size:12px;color:var(--mut);align-self:center;white-space:nowrap;margin-left:4px}.frt{font:600 15px ui-monospace,Consolas,monospace;margin-top:2px}.pick button.sel{background:var(--ac);border-color:var(--ac);color:#fff}.op1{font-family:ui-monospace,Consolas,monospace}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.prog div{font-size:12px}.it{width:34px;height:38px}.cell .ix{font-size:11px}.cq .it{width:30px;height:34px;font-size:13px}.cq .lst{gap:2px}.sc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><b>자료구조 수행평가 2 · 리스트와 집합</b><span class="who" id="who"></span></header>
+<header><b>자료구조 수행평가 3 · 원형 큐</b><span class="who" id="who"></span></header>
 <div class="prog" id="prog"></div>
 <main id="app"><div class="card">불러오는 중입니다…</div></main>
 <script>
@@ -96,203 +97,112 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
  codes   : 반별 시험 코드(바꾼 값)와 시험 시간 → 교사용 화면 [시험 코드 설정 만들기]
  pk, sk  : 공개 코드로 잠그는 열쇠 → 교사용 화면 [공개 코드 설정 만들기] (시험 전에만 바꿉니다) */
 const CONFIG={
-title:'수행평가 2 리스트와 집합',
-formUrl:'https://docs.google.com/forms/d/1uOuiQzBF3FKiGpaKlkotv0xZ1q8nOS-5FJYe15Mk4cE/viewform',
-secret:'DS-PA2-2026',
+title:'수행평가 3 원형 큐',
+formUrl:'https://docs.google.com/forms/d/1Q-ac7QeloHJh9nx75YFrOq2ZWWP1os8Izr9x_bELQrM/viewform',
+secret:'DS-PA3-2026',
 pw:'cd180a2a21f6a61b2dd7a48719151bb2ad4418b619a5babc33e409f62c0a7419',
-codes:[{h:'bdc9b27199a85e77ae6df0ab1d6d6a31c2696246a153dfe0cf60a997ae765d1b',c:'1-3',s:'2026-12-07 15:00',e:'2026-12-07 18:00'},{h:'61094801af1164228ba5e99293b06c98a47ea2014991e946dec2e5d53710966e',c:'연습',s:'2026-12-07 00:00',e:'2027-02-28 23:59'}],
-pk:'BEGrH68vR1N6u8fCHxrfz-Z7boTMNsh-WSkww0WxEyfnTIPsfVC0osNppZBk9LGraAEzJbqs5490Kmm1Ji3_VcU',
-sk:'fCzERTLjOm8gpAX5W6lFBMx32EC7Mw6fD1GDP1WrqCdGCJwwVKc0cDi5nhR_-mBpCeGD2kCEbL4G-d_EdFTdP6UHpzw6ze16rn4ccUxBSCbnZMwIGl7LgWYN6IJd7okF--leTXianEwPWUH7Jq9qrjR9vJcjS4MPm21hzcdhaQ0J7rlPtwezFfJkR0T5aTQODDvod_BdJgKb_y8-QCgFEHt2BUczsUkIbqcvhm6uV_rDclH1vgw'
+codes:[{h:'a3de1c4742a931ec6e98c7635cb00ab9b93d5c3ece3205fd3aaf69e35c48513e',c:'1-3',s:'2026-12-09 08:00',e:'2026-12-09 18:00'},{h:'3bb11ef6484fd22ecd8f33eb6897b8bcd6f8683a3b30ab252c1bec54d56d8cf7',c:'연습',s:'2026-12-09 00:00',e:'2027-02-28 23:59'}],
+pk:'BNlGod_SlEh1InxdAPo-8gkjpFuvEADs9Ld4cIkIgrDYpdRJuGXz2jZRe_Qu-5wiLVLXdq8oRxPG2WGhB7FY-aU',
+sk:'Q4B--Gn49g41WLqlSV3HHWshUg6mL8CSg3WZRJOb2Ol_E6jkhcRP5V_vqSXg6T8bWlBCOCRvNjl3EiNbYOhdUbNKqpdt_dsLRWYyWopMqTMuxH4Xhd5yikXLOzdNc0Eodu0KXZ_uBN9FizeWrFkw4DHcxGQTR-QthI-IbtTnWfJYRVhWWLIIWpXvrMwK1ZAmx1knbK5K6Nba0N1Xgsubwrc6Gd0suSqO38gTd2nF2pPa3Mt1Q5Q'
 };
 
 /* ===== 문제 생성 · 채점 엔진 (배포 후 바꾸지 않습니다) ===== */
-const GEN_VER='PA2v1';
+const GEN_VER='PA3v1',M=8;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const ri=(r,n)=>Math.floor(r()*n);
 function shuf(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(r,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const eq=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
 function twoDistinct(r,n,avoid){const av=new Set(avoid||[]);return shuf(r,Array.from({length:90},(_,i)=>i+10).filter(v=>!av.has(v))).slice(0,n)}
-const pyList=a=>'['+a.join(', ')+']';
-const KN={L:'리스트',S:'집합'};
+const pyList=a=>'['+a.map(v=>v==null?'None':v).join(', ')+']';
 
-/* ---------- A. 판단 ---------- */
-const SITS=[
- {t:'출석부에 번호 순서대로 학생 이름을 저장하고, 세 번째 학생의 이름을 꺼내 봅니다.',a:'L',w:'IDX'},
- {t:'노래 재생 목록에서 2번째 곡과 3번째 곡 사이에 새 곡을 끼워 넣습니다.',a:'L',w:'IDX'},
- {t:'버스 정류장 이름을 노선 순서대로 저장하고, 처음 세 정류장만 잘라서 안내판에 보여 줍니다.',a:'L',w:'IDX'},
- {t:'한 주 동안의 기온을 날짜 순서대로 저장합니다. 같은 기온이 여러 번 나와도 모두 남기고, 수요일 기온을 번호로 찾습니다.',a:'L',w:'IDX'},
- {t:'달리기 기록을 들어온 순서대로 저장해 두었다가, 맨 마지막에 들어온 기록을 꺼내 확인합니다.',a:'L',w:'IDX'},
- {t:'축제 투표함에서 투표한 학생 명단을 만듭니다. 한 학생이 여러 번 넣어도 이름은 한 번만 남깁니다.',a:'S',w:'DUP'},
- {t:'이번 달 급식 기록에서 나온 메뉴의 종류만 알고 싶습니다. 같은 메뉴는 한 번만 셉니다.',a:'S',w:'DUP'},
- {t:'도서관 출입 기록에서 이번 주에 한 번이라도 온 학생이 모두 몇 명인지 셉니다.',a:'S',w:'DUP'},
- {t:'설문에서 학생들이 쓴 좋아하는 과목을 모아, 서로 다른 과목만 남깁니다.',a:'S',w:'DUP'},
- {t:'우리 반과 옆 반이 둘 다 신청한 체험학습 장소를 찾습니다.',a:'S',w:'COM'},
- {t:'민수와 지우가 가고 싶은 여행지를 모두 합쳐, 겹치는 곳은 한 번씩만 적은 목록을 만듭니다.',a:'S',w:'COM'},
- {t:'1학기와 2학기에 모두 열린 동아리를 찾습니다.',a:'S',w:'COM'},
- {t:'두 친구가 가진 스티커를 모두 모았을 때, 서로 다른 스티커가 모두 몇 종류인지 셉니다.',a:'S',w:'COM'}
-];
+/* ---------- 원형 큐 (MAX_SIZE = 8, 수업 코드와 같음) ---------- */
+const isEmpty=s=>s.f===s.r,isFull=s=>(s.r+1)%M===s.f;
+function enq(s,v){if(isFull(s))return{s,msg:'full'};const q=s.q.slice(),r=(s.r+1)%M;q[r]=v;return{s:{f:s.f,r,q}}}
+function deq(s){if(isEmpty(s))return{s,msg:'empty',out:null};const q=s.q.slice(),f=(s.f+1)%M,out=q[f];q[f]=null;return{s:{f,r:s.r,q},out}}
+function mkState(f,vals){const q=Array(M).fill(null);let r=f;for(const v of vals){r=(r+1)%M;q[r]=v}return{f,r,q}}
+function runOps(s,ops){const out=[];for(const o of ops){if(o.m==='enq')s=enq(s,o.v).s;else{const d=deq(s);if(d.out!=null)out.push(d.out);s=d.s}}return{out,fin:s}}
+const opLine=o=>o.m==='enq'?`enqueue(${o.v})`:'dequeue()';
+
+/* ---------- A. 상태 판단 ---------- */
+const STATES={E:'비었음',F:'가득 참',N:'넣고 뺄 수 있음'};
 const REASONS=[
- {k:'IDX',t:'순서가 있고, 번호(인덱스)로 값을 찾거나 끼워 넣습니다',s:'순서·인덱스'},
- {k:'DUP',t:'같은 값을 하나만 남깁니다 (중복 불가)',s:'중복 불가'},
- {k:'COM',t:'두 묶음의 공통인 값(&)이나 합친 값(|)을 쉽게 구합니다',s:'교집합·합집합'},
- {k:'BIG',t:'값이 큰 것부터 차례로 꺼냅니다',s:'큰 값부터'}
+ {k:'E',t:'front == rear 이기 때문입니다',s:'front == rear'},
+ {k:'F',t:'(rear + 1) % 8 == front 이기 때문입니다',s:'(rear + 1) % 8 == front'},
+ {k:'N',t:'front == rear도 아니고 (rear + 1) % 8 == front도 아니기 때문입니다',s:'둘 다 아님'},
+ {k:'L',t:'rear == 7 (MAX_SIZE - 1) 이기 때문입니다',s:'rear == 7'}
 ];
 function genA(r){
- const L=shuf(r,SITS.filter(s=>s.a==='L')).slice(0,2),D=shuf(r,SITS.filter(s=>s.w==='DUP'))[0],C=shuf(r,SITS.filter(s=>s.w==='COM'))[0];
- return shuf(r,[...L,D,C]).map(s=>({t:s.t,a:s.a,w:s.w}));
+ const v=()=>twoDistinct(r,7);
+ const e=(()=>{const f=1+ri(r,7);return mkState(f,[])})();
+ const full=(()=>{const f=1+ri(r,6);return mkState(f,v())})();
+ const n7=(()=>{const f=2+ri(r,3);return mkState(f,v().slice(0,7-f))})(); /* rear가 7이지만 가득 차지 않음 */
+ const nw=(()=>{const f=4+ri(r,3),k=4+ri(r,2);return mkState(f,v().slice(0,k))})(); /* 7번을 넘어 0번 쪽으로 이어짐 */
+ return shuf(r,[{...e,a:'E'},{...full,a:'F'},{...n7,a:'N'},{...nw,a:'N'}]);
 }
 
-/* ---------- B. 리스트 퍼즐 ---------- */
-/* 상태: 리스트 num, 변수 x(마지막으로 pop한 값). 버튼: append(값), insert(i, 값), remove(값), x = num.pop(), x = num.pop(i)
-   넣을 수 있는 값: x, 문제에서 준 새 값 */
-function applyOp(L,x,o){/* o: {m,i,v} v는 'x' 또는 숫자 */
- L=L.slice();const val=o.v==='x'?x:o.v;
- if(o.m==='pop'){if(!L.length)return null;x=L.pop()}
- else if(o.m==='popi'){if(o.i<0||o.i>=L.length)return null;x=L.splice(o.i,1)[0]}
- else if(o.m==='remove'){const k=L.indexOf(o.v);if(k<0)return null;L.splice(k,1)}
- else if(o.m==='append'){if(val==null)return null;L.push(val)}
- else if(o.m==='insert'){if(val==null)return null;L.splice(Math.min(Math.max(o.i,0),L.length),0,val)}
- return{L,x};
-}
-function opCode(o){
- const v=o.v==='x'?'x':o.v==null?'?':o.v;
- return o.m==='pop'?'x = num.pop()':o.m==='popi'?`x = num.pop(${o.i})`:o.m==='remove'?`num.remove(${o.v})`:o.m==='append'?`num.append(${v})`:`num.insert(${o.i}, ${v})`;
-}
-function bfsB(start,news){
- const cap=start.length+news.length,key=(L,x)=>L.join(',')+'|'+(x==null?'':x);
- const dist=new Map(),q0=[[start,null]];dist.set(key(start,null),0);let q=q0,d=0;const best=new Map();
- best.set(start.join(','),0);
- while(q.length){d++;const nq=[];
-  for(const[L,x]of q){const n=L.length,vals=[];if(x!=null&&!L.includes(x))vals.push(x);for(const v of news)if(!L.includes(v)&&v!==x)vals.push(v);
-   const push=(L2,x2)=>{const k=key(L2,x2);if(dist.has(k))return;dist.set(k,d);nq.push([L2,x2]);const lk=L2.join(',');if(!best.has(lk))best.set(lk,d)};
-   for(let i=0;i<n;i++){const L2=L.slice();const v=L2.splice(i,1)[0];push(L2,v);push(L2,x)}
-   if(n<cap)for(const v of vals){for(let i=0;i<=n;i++){const L2=L.slice();L2.splice(i,0,v);push(L2,x)}}
-  }q=nq}
- return best;/* 리스트 모양 → 최소 조작 횟수 */
-}
-function genB(r,n,newCount,lo,hi){
- const start=twoDistinct(r,n),news=twoDistinct(r,newCount,start).sort((a,b)=>a-b),best=bfsB(start,news);
- const tlen=n-1+newCount,cands=[];
- for(const[k,d]of best){if(d<lo||d>hi)continue;const L=k.split(',').map(Number);if(L.length!==tlen)continue;
-  if(!news.every(v=>L.includes(v)))continue;
-  const kept=L.filter(v=>!news.includes(v));if(kept.length!==n-1)continue;
-  /* 남은 값 중 적어도 3개는 자리가 바뀌어야 합니다 */
-  const base=start.filter(v=>kept.includes(v));let moved=0;base.forEach((v,i)=>{if(kept[i]!==v)moved++});if(moved<3)continue;
-  cands.push([L,d])}
- cands.sort((a,b)=>a[0].join(',')<b[0].join(',')?-1:1);
- const[target,min]=cands[ri(r,cands.length)];
- return{start,news,target,min};
+/* ---------- B. 원형 큐 퍼즐 ---------- */
+function genB(r,startN,D,E){
+ for(;;){
+  const f=ri(r,M),vals=twoDistinct(r,startN+E+2),start=mkState(f,vals.slice(0,startN)),news=vals.slice(startN,startN+E);
+  const ops=shuf(r,[...Array(D).fill('d'),...Array(E).fill('e')]);let s=start,ok=true,k=0;
+  for(const o of ops){if(o==='d'){if(isEmpty(s)){ok=false;break}s=deq(s).s}else{if(isFull(s)){ok=false;break}s=enq(s,news[k++]).s}}
+  if(!ok)continue;
+  /* 7번에서 0번으로 넘어가는 장면이 있어야 합니다 */
+  const wrapR=(start.r+E)>=M,wrapF=(start.f+D)>=M;if(!wrapR&&!wrapF)continue;
+  const cards=shuf(r,[...news,...vals.slice(startN+E)]);
+  return{start,news,cards,target:s,min:D+E};
+ }
 }
 
 /* ---------- C. 예측 ---------- */
-function simL(start,ops,alt){/* alt: pop()을 pop(0)으로 잘못 계산 */
- const L=start.slice(),out=[];
- for(const o of ops){
-  if(o.m==='append')L.push(o.v);else if(o.m==='insert')L.splice(o.i,0,o.v);
-  else if(o.m==='remove'){const k=L.indexOf(o.v);if(k>=0)L.splice(k,1)}
-  else if(o.m==='pop'){if(L.length)out.push(alt?L.shift():L.pop())}
-  else if(o.m==='popi'){if(o.i<L.length)out.push(L.splice(o.i,1)[0])}
- }
- return{out,fin:L};
-}
-const cLine=o=>o.m==='append'?`num.append(${o.v})`:o.m==='insert'?`num.insert(${o.i}, ${o.v})`:o.m==='remove'?`num.remove(${o.v})`:o.m==='pop'?'num.pop()':`num.pop(${o.i})`;
-function genCL(r,len){
- const lo=len>=12?4:3,hi=len>=12?5:4;
+function genC(r,startF,startN,len,needWrap){
  for(;;){
-  const pool=twoDistinct(r,40),start=pool.splice(0,3),L=start.slice(),ops=[];
-  for(let k=0;k<len;k++){const x=r();let o;
-   if(L.length<=2||x<.30){o={m:'append',v:pool.pop()}}
-   else if(x<.48){o={m:'insert',i:ri(r,L.length+1),v:pool.pop()}}
-   else if(x<.62){o={m:'remove',v:L[ri(r,L.length)]}}
-   else if(x<.82){o={m:'pop'}}
-   else{o={m:'popi',i:ri(r,L.length)}}
-   ops.push(o);
-   if(o.m==='append')L.push(o.v);else if(o.m==='insert')L.splice(o.i,0,o.v);else if(o.m==='remove')L.splice(L.indexOf(o.v),1);else if(o.m==='pop')L.pop();else L.splice(o.i,1)}
-  const ms=new Set(ops.map(o=>o.m));if(ms.size<5)continue;
-  if(ops[0].m==='pop'||ops[0].m==='popi')continue;
-  const res=simL(start,ops);
-  if(res.out.length<lo||res.out.length>hi||res.fin.length<3||res.fin.length>6)continue;
-  if(!ops.some(o=>o.m==='popi'&&o.i>0))continue;
-  /* pop()과 pop(0)을 바꿔 계산하면 답이 달라지도록 합니다 */
-  const alt=simL(start,ops,true);if(eq(alt.out,res.out))continue;
-  return{kind:'L',start,ops};
- }
-}
-function genCS(r){
- for(;;){
-  const vals=twoDistinct(r,9),common=vals.slice(0,3),only1=vals.slice(3,6),only2=vals.slice(6,9);
-  const a=[...common,...only1.slice(0,2)],b=[...common.slice(0,2+ri(r,2)),...only2];
-  const l1=shuf(r,[...a,a[ri(r,a.length)],a[ri(r,a.length)]]),l2=shuf(r,[...b,b[ri(r,b.length)],b[ri(r,b.length)]]);
-  const s1=[...new Set(l1)],s2=[...new Set(l2)];
-  if(l1.length-s1.length<2||l2.length-s2.length<2)continue;
-  const inter=s1.filter(v=>s2.includes(v)).sort((x,y)=>x-y),uni=[...new Set([...s1,...s2])].sort((x,y)=>x-y);
-  return{kind:'S',l1,l2,inter,uni};
+  const pool=twoDistinct(r,20);let s=mkState(startF,pool.splice(0,startN));const start=s,ops=[];let outs=0;
+  for(let i=0;i<len;i++){const canD=!isEmpty(s),canE=!isFull(s);let o;
+   if(canD&&(!canE||r()<.4)){o={m:'deq'};s=deq(s).s;outs++}else{o={m:'enq',v:pool.pop()};s=enq(s,o.v).s}ops.push(o)}
+  if(outs<2||outs>3)continue;if(ops[0].m==='deq'&&startN===0)continue;
+  const res=runOps(start,ops);if(isEmpty(res.fin))continue;
+  if(needWrap){let w=false,t=start;for(const o of ops){const before=o.m==='enq'?t.r:t.f;t=o.m==='enq'?enq(t,o.v).s:deq(t).s;const after=o.m==='enq'?t.r:t.f;if(after<before)w=true}if(!w)continue}
+  return{start,ops};
  }
 }
 
 /* ---------- D. 코드 ---------- */
-const SLB=[ /* 기본 슬라이싱 */
- (r,n)=>{const a=1+ri(r,3),b=a+3+ri(r,2);return{e:`numbers[${a}:${b}]`,f:L=>L.slice(a,b),inc:L=>L.slice(a,b+1),one:L=>L.slice(a-1,b-1)}},
- (r,n)=>{const a=n-3-ri(r,2);return{e:`numbers[${a}:]`,f:L=>L.slice(a),one:L=>L.slice(a-1)}},
- (r,n)=>{const b=3+ri(r,2);return{e:`numbers[:${b}]`,f:L=>L.slice(0,b),inc:L=>L.slice(0,b+1)}},
- (r,n)=>{const k=2+ri(r,2);return{e:`numbers[-${k}:]`,f:L=>L.slice(-k)}}
-];
-const SLS=[ /* 간격이 있는 슬라이싱 */
- (r,n)=>{const a=1+ri(r,2),b=a+5+ri(r,2);return{e:`numbers[${a}:${b}:2]`,f:L=>L.slice(a,b).filter((_,i)=>i%2===0),inc:L=>L.slice(a,b+1).filter((_,i)=>i%2===0)}},
- (r,n)=>({e:'numbers[::2]',f:L=>L.filter((_,i)=>i%2===0)}),
- (r,n)=>({e:'numbers[::-1]',f:L=>L.slice().reverse()})
-];
 function genD1(r){
- const n=8+ri(r,2),L=twoDistinct(r,n),p=SLB[ri(r,SLB.length)](r,n),q=SLS[ri(r,SLS.length)](r,n);
- const code=`numbers = ${pyList(L)}\nprint(${p.e})\nprint(${q.e})`;
- const mk=(s)=>({e:s.e,ans:pyList(s.f(L)),inc:s.inc?pyList(s.inc(L)):null,one:s.one?pyList(s.one(L)):null});
- return{L,code,items:[mk(p),mk(q)]};
+ const rear=5+ri(r,3),r1=(rear+1)%M,front=[ (r1+1)%M, (r1+2+ri(r,4))%M ][ri(r,2)];
+ const code=`MAX_SIZE = 8\nfront = ${front}\nrear = ${rear}\nrear = (rear + 1) % MAX_SIZE\nprint(rear)\nprint((rear + 1) % MAX_SIZE == front)`;
+ return{code,items:[{e:'rear',ans:String(r1)},{e:'(rear + 1) % MAX_SIZE == front',ans:(r1+1)%M===front?'True':'False'}]};
 }
-const D2L=[
- (r)=>{const L=twoDistinct(r,4),last=L[3];return{code:`num = ${pyList(L)}\nx = num.[[1]]        # 맨 뒤의 값을 꺼내 x에 담습니다\nprint(x, num)        # ${last} ${pyList(L.slice(0,3))}`,ans:'pop()',opts:['pop()','pop(0)',`remove(${last})`,`append(${last})`],run:'x = num.pop()'}},
- (r)=>{const L=twoDistinct(r,4),first=L[0];return{code:`num = ${pyList(L)}\nx = num.[[1]]        # 맨 앞의 값을 꺼내 x에 담습니다\nprint(x, num)        # ${first} ${pyList(L.slice(1))}`,ans:'pop(0)',opts:['pop()','pop(0)',`remove(${first})`,`pop(${first})`],run:'x = num.pop(0)'}},
- (r)=>{const L=twoDistinct(r,4),v=twoDistinct(r,1,L)[0];return{code:`num = ${pyList(L)}\nnum.[[1]]        # 0번 자리에 ${v}를 끼워 넣습니다\nprint(num)       # ${pyList([v,...L])}`.replace(`${v}를`,`${v}${jo(String(v),'을','를')}`),ans:`insert(0, ${v})`,opts:[`insert(0, ${v})`,`insert(${v}, 0)`,`append(${v})`,`pop(0)`],run:`num.insert(0, ${v})`}},
- (r)=>{const L=twoDistinct(r,4),v=L[1+ri(r,2)];return{code:`num = ${pyList(L)}\nnum.[[1]]        # 값 ${v}${jo(String(v),'을','를')} 지웁니다\nprint(num)       # ${pyList(L.filter(x=>x!==v))}`,ans:`remove(${v})`,opts:[`remove(${v})`,`pop(${v})`,'pop()',`append(${v})`],run:`num.remove(${v})`}}
+const D2V=[
+ {code:'def enqueue(item):\n    global rear\n    if [[1]]:          # 가득 찼나?\n        print("줄이 가득 찼어요")\n        return\n    rear = [[2]]\n    queue[rear] = item',
+  b:[{ans:'(rear + 1) % MAX_SIZE == front',opts:['(rear + 1) % MAX_SIZE == front','rear == MAX_SIZE - 1','front == rear','rear == front + 1']},
+     {ans:'(rear + 1) % MAX_SIZE',opts:['(rear + 1) % MAX_SIZE','rear + 1','rear % MAX_SIZE','(rear - 1) % MAX_SIZE']}]},
+ {code:'def dequeue():\n    global front\n    if [[1]]:          # 비었나?\n        print("줄이 비었어요")\n        return None\n    front = [[2]]\n    item = queue[front]\n    queue[front] = None\n    return item',
+  b:[{ans:'front == rear',opts:['front == rear','(rear + 1) % MAX_SIZE == front','front == MAX_SIZE - 1','front == 0']},
+     {ans:'(front + 1) % MAX_SIZE',opts:['(front + 1) % MAX_SIZE','front + 1','front % MAX_SIZE','(front - 1) % MAX_SIZE']}]}
 ];
-const D2S=[
- (r)=>{const v=twoDistinct(r,3),l=shuf(r,[...v,v[0],v[1]]);return{code:`num_set = [[2]](${pyList(l)})   # 중복을 없앤 집합을 만듭니다\nprint(len(num_set))                     # ${v.length}`,ans:'set',opts:['set','list','tuple','len'],run:`num_set = set(${pyList(l)})`}},
- (r)=>({code:`set1 = set([${twoDistinct(r,4).join(', ')}])\nset2 = set([${twoDistinct(r,4).join(', ')}])\nprint(set1 [[2]] set2)     # 두 집합에 모두 있는 값만 출력합니다`,ans:'&',opts:['&','|','+','and'],run:null}),
- (r)=>({code:`set1 = set([${twoDistinct(r,4).join(', ')}])\nset2 = set([${twoDistinct(r,4).join(', ')}])\nprint(set1 [[2]] set2)     # 두 집합의 값을 모두 합쳐 출력합니다`,ans:'|',opts:['&','|','+','and'],run:null}),
- (r)=>{const v=twoDistinct(r,3);return{code:`num_set = set(${pyList(v)})\nnum_list = [[2]](num_set)     # 인덱싱할 수 있게 리스트로 바꿉니다\nprint(num_list[0])`,ans:'list',opts:['list','set','len','str'],run:null}},
- (r)=>({code:`num_set = [[2]]      # 빈 집합을 만듭니다\nprint(type(num_set))   # <class 'set'>`,ans:'set()',opts:['set()','{}','[]','()'],run:'num_set = set()'})
-];
-function genD2(r){
- const a=D2L[ri(r,D2L.length)](r),b=D2S[ri(r,D2S.length)](r);
- return{code:a.code+'\n\n'+b.code,blanks:[{no:1,ans:a.ans,opts:shuf(r,a.opts)},{no:2,ans:b.ans,opts:shuf(r,b.opts)}]};
-}
+function genD2(r){const v=D2V[ri(r,2)];return{code:v.code,blanks:v.b.map((b,i)=>({no:i+1,ans:b.ans,opts:shuf(r,b.opts)}))}}
 
 function gen(id,code){
  const r=rng(fnv(GEN_VER+'|'+id+'|'+code));
- const A=genA(r);
- const B=[genB(r,5,0,5,7),genB(r,5,1,7,9)];
- const C=[genCL(r,10),genCL(r,12),genCS(r)];
- const D1=genD1(r),D2=genD2(r);
- return{A,B,C,D1,D2};
+ return{A:genA(r),B:[genB(r,3,2,3),genB(r,4,3,3)],C:[genC(r,0,0,6,false),genC(r,5,0,7,true),genC(r,4+ri(r,3),3,7,true)],D1:genD1(r),D2:genD2(r)};
 }
 
 /* ---------- 조사 ---------- */
-const DIGB={0:1,1:2,2:0,3:1,4:0,5:0,6:1,7:2,8:2,9:0};/* 0 받침 없음, 1 받침, 2 ㄹ받침 */
+const DIGB={0:1,1:2,2:0,3:1,4:0,5:0,6:1,7:2,8:2,9:0};
 function bat(s){s=String(s).replace(/[\s\]\}\)'",]+$/,'');const c=s.slice(-1);if(!c)return 0;
- if(/\d/.test(c))return DIGB[c];const k=c.charCodeAt(0)-0xAC00;if(k>=0&&k<11172){const j=k%28;return j===0?0:j===8?2:1}return 1}
+ if(/\d/.test(c))return DIGB[c];if(/[a-z]/i.test(c))return /[lmn]/i.test(c)?1:0;const k=c.charCodeAt(0)-0xAC00;if(k>=0&&k<11172){const j=k%28;return j===0?0:j===8?2:1}return 1}
 function jo(s,withB,noB,rieul){const b=bat(s);return b===0?noB:b===2&&rieul?rieul:withB}
 const yeoya=s=>`${s}${jo(s,'이어야','여야')}`;
-const CODEJ={'pop()':'pop()이어야','pop(0)':'pop(0)이어야','set':'set이어야','list':'list여야','&':'& (교집합)이어야','|':'| (합집합)이어야','set()':'set()이어야'};
-const codeYeoya=s=>CODEJ[s]||yeoya(s);
 
 /* ---------- 채점 ---------- */
 const nums=s=>(String(s||'').match(/-?\d+/g)||[]).map(Number);
-const normOut=s=>String(s||'').replace(/\s+/g,'').replace(/[“”‘’"]/g,"'");
-function listReason(exp,got,altv,altMsg){
+const normOut=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+function listReason(exp,got){
  const E=exp.join(', ');
  if(!got.length)return'미응답';
  if(eq(got,exp))return'';
- if(altv&&eq(got,altv))return`${altMsg} · 순서는 ${yeoya(E)} 함`;
  if(eq(got.slice().reverse(),exp))return`순서 거꾸로 기재 · 순서는 ${yeoya(E)} 함`;
  const se=exp.slice().sort((a,b)=>a-b).join(),sg=got.slice().sort((a,b)=>a-b).join();
  if(se===sg)return`순서 오류 · 순서는 ${yeoya(E)} 함`;
@@ -303,58 +213,39 @@ function listReason(exp,got,altv,altMsg){
  if(!parts.length)parts.push('값 오류');
  return`${parts.join(', ')} · 순서는 ${yeoya(E)} 함`;
 }
-const setTxt=a=>'{'+a.slice().sort((x,y)=>x-y).join(', ')+'}';
-function setReason(exp,got,other,otherMsg){
- const T=setTxt(exp);
- if(!got.length)return'미응답';
- const g=[...new Set(got)];
- const same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
- if(g.length!==got.length){if(same(g,exp))return`같은 값 중복 기재 · 집합은 같은 값을 하나만 남겨야 함 (${yeoya(T)} 함)`}
- else if(same(g,exp))return'';
- if(same(g,other))return`${otherMsg} · ${yeoya(T)} 함`;
- const miss=exp.filter(v=>!g.includes(v)),extra=g.filter(v=>!exp.includes(v)),parts=[];
- if(miss.length)parts.push(`값 ${miss.join(', ')} 빠뜨림`);if(extra.length)parts.push(`값 ${extra.join(', ')} 잘못 넣음`);
- if(g.length!==got.length)parts.push('같은 값 중복 기재');
- return`${parts.join(', ')} · ${yeoya(T)} 함`;
-}
-function outReason(it,got){
- if(!String(got||'').trim())return'미응답';
- if(normOut(got)===normOut(it.ans))return'';
- if(it.inc&&normOut(got)===normOut(it.inc))return`끝 인덱스 포함 오류(끝 인덱스는 포함하지 않아야 함) · ${yeoya(it.ans)} 함`;
- if(it.one&&normOut(got)===normOut(it.one))return`인덱스 세는 방법 오류(인덱스는 0부터 세어야 함) · ${yeoya(it.ans)} 함`;
- if(eq(nums(got),nums(it.ans)))return`출력 형식 오류 · ${it.ans} 형태여야 함`;
- return`출력 오류 · ${yeoya(it.ans)} 함`;
-}
 const RS=Object.fromEntries(REASONS.map(x=>[x.k,x.s]));
+const stTxt=s=>`front ${s.f}, rear ${s.r}, queue ${pyList(s.q)}`;
 function grade(g,ans){
  ans=ans||{};const items=[];
- const A=g.A.map((x,i)=>{const[p,w]=(ans.A||[])[i]||[];const okS=p===x.a,okW=w===x.w,ok=okS&&okW,why=[];
-  if(!p||!w)why.push('미응답');else{if(!okS)why.push(`자료형 판단 오류 · ${yeoya(KN[x.a])} 함`);if(!okW)why.push(`이유 선택 오류 · ${yeoya(RS[x.w])} 함`)}
-  const it={k:`A-${i+1}`,t:x.t,mine:p&&w?`${KN[p]} / ${RS[w]}`:'(미응답)',ans:`${KN[x.a]} / ${RS[x.w]}`,ok,pt:ok?1:0,max:1,why:ok?'':why.join(' / ')};items.push(it);return it});
- const B=g.B.map((z,i)=>{const b=(ans.B||[])[i]||{cur:null,rs:0,ops:0};const cur=b.cur||[],ok=eq(cur,z.target),rs=b.rs|0,pt=ok?Math.max(0,3-rs):0;
-  let why='';if(!b.cur)why='미응답';else if(!ok){
-   if(cur.length!==z.target.length)why=`값 개수 오류 · 값이 ${z.target.length}개여야 함(학생 ${cur.length}개)`;
-   const k=z.target.findIndex((v,j)=>cur[j]!==v);
-   if(k>=0){const t=`목표 상태 오류 · 앞에서 ${k+1}번째(num[${k}])는 ${yeoya(String(z.target[k]))} 함(학생 ${cur[k]==null?'비어 있음':cur[k]})`;why=why?why+' / '+t:t}}
-  const it={k:`B-${i+1}`,start:z.start,news:z.news,target:z.target,min:z.min,mine:cur,ops:b.ops|0,rs,h:b.h||[],ok,pt,max:3,why};items.push(it);return it});
- const C=g.C.map((c,i)=>{const a=(ans.C||[])[i]||{};let it;
-  if(c.kind==='L'){const res=simL(c.start,c.ops),alt=simL(c.start,c.ops,true),o=a.o||[],f=a.f||[];
-   const MSG='pop()·pop(0) 혼동 오류(pop()은 맨 뒤에서 꺼내야 함)';
-   const w1=listReason(res.out,o,alt.out,MSG),w2=listReason(res.fin,f,alt.fin,MSG);
-   it={k:`C-${i+1}`,kind:'L',sub:[{k:`C-${i+1} ①`,lab:'① 꺼낸 값',mine:o.join(', ')||'(미응답)',ans:res.out.join(', '),ok:!w1,why:w1},{k:`C-${i+1} ②`,lab:'② 마지막 num',mine:f.join(', ')||'(미응답)',ans:res.fin.join(', '),ok:!w2,why:w2}]}}
-  else{const x=a.i||[],u=a.u||[];
-   const w1=setReason(c.inter,x,c.uni,'교집합·합집합 혼동 오류(&는 두 집합에 모두 있는 값)'),w2=setReason(c.uni,u,c.inter,'교집합·합집합 혼동 오류(|는 두 집합의 값을 모두 합친 것)');
-   it={k:`C-${i+1}`,kind:'S',sub:[{k:`C-${i+1} ①`,lab:'① set1 & set2',mine:x.length?x.join(', '):'(미응답)',ans:setTxt(c.inter),ok:!w1,why:w1},{k:`C-${i+1} ②`,lab:'② set1 | set2',mine:u.length?u.join(', '):'(미응답)',ans:setTxt(c.uni),ok:!w2,why:w2}]}}
-  it.pt=it.sub.filter(s=>s.ok).length;it.max=2;items.push(...it.sub);return it});
+ const A=g.A.map((x,i)=>{const[p,w]=(ans.A||[])[i]||[];const okS=p===x.a,okW=w===x.a,ok=okS&&okW,why=[];
+  if(!p||!w)why.push('미응답');else{if(!okS)why.push(`상태 판단 오류 · ${yeoya(STATES[x.a])} 함`);if(!okW)why.push(`이유 선택 오류 · ${yeoya(RS[x.a])} 함`)}
+  const it={k:`A-${i+1}`,st:x,mine:p&&w?`${STATES[p]} / ${RS[w]}`:'(미응답)',ans:`${STATES[x.a]} / ${RS[x.a]}`,ok,pt:ok?1:0,why:ok?'':why.join(' / ')};items.push(it);return it});
+ const B=g.B.map((z,i)=>{const b=(ans.B||[])[i]||{};const cur=b.cur||null,rs=b.rs|0;
+  const ok=!!cur&&cur.f===z.target.f&&cur.r===z.target.r&&eq(cur.q,z.target.q),pt=ok?3:0,why=[];
+  if(!cur)why.push('미응답');else if(!ok){
+   if(cur.f!==z.target.f)why.push(`front 위치 오류 · front는 ${yeoya(String(z.target.f))} 함(학생 ${cur.f})`);
+   if(cur.r!==z.target.r)why.push(`rear 위치 오류 · rear는 ${yeoya(String(z.target.r))} 함(학생 ${cur.r})`);
+   const k=z.target.q.findIndex((v,j)=>cur.q[j]!==v);
+   if(k>=0){const tv=z.target.q[k];why.push(`칸 오류 · [${k}]번 칸은 ${tv==null?'비어 있어야':yeoya(String(tv))} 함(학생 ${cur.q[k]==null?'비어 있음':cur.q[k]})`)}}
+  const it={k:`B-${i+1}`,z,mine:cur,ops:b.ops|0,rs,h:b.h||[],ok,pt,why:why.join(' / ')};items.push(it);return it});
+ const C=g.C.map((c,i)=>{const a=(ans.C||[])[i]||{};const res=runOps(c.start,c.ops),o=a.o||[],fr=a.fr||[];
+  const w1=listReason(res.out,o);let w2='';
+  if(fr.length<2)w2='미응답';else if(fr[0]!==res.fin.f||fr[1]!==res.fin.r){const parts=[];
+   if(fr[0]!==res.fin.f)parts.push(`front ${fr[0]}`);if(fr[1]!==res.fin.r)parts.push(`rear ${fr[1]}`);
+   const pct=(fr[0]===8||fr[1]===8)?'% 계산 오류(7 다음은 0번이어야 함) · ':'번호 오류 · ';
+   w2=`${pct}front ${res.fin.f}, rear ${yeoya(String(res.fin.r))} 함(학생 ${parts.join(', ')})`}
+  const it={k:`C-${i+1}`,sub:[{k:`C-${i+1} ①`,lab:'① 꺼낸 값',mine:o.join(', ')||'(미응답)',ans:res.out.join(', '),ok:!w1,why:w1},{k:`C-${i+1} ②`,lab:'② 마지막 front, rear',mine:fr.length?`front ${fr[0]}, rear ${fr[1]}`:'(미응답)',ans:`front ${res.fin.f}, rear ${res.fin.r}`,ok:!w2,why:w2}]};
+  it.pt=it.sub.filter(s=>s.ok).length;items.push(...it.sub);return it});
  const d1=ans.D1||['',''];
- const D1={code:g.D1.code,sub:g.D1.items.map((s,j)=>{const w=outReason(s,d1[j]);return{k:`D-1 ${'①②'[j]}`,lab:`${'①②'[j]} print(${s.e})`,mine:String(d1[j]||'').trim()||'(미응답)',ans:s.ans,ok:!w,why:w}})};
- D1.pt=D1.sub.filter(s=>s.ok).length;D1.max=2;items.push(...D1.sub);
+ const D1={code:g.D1.code,sub:g.D1.items.map((s,j)=>{const m=String(d1[j]||'').trim();let w='';
+  if(!m)w='미응답';else if(normOut(m)!==normOut(s.ans)){w=(m==='8'&&s.ans==='0')?'% 계산 오류(8 % 8은 0이어야 함)':`출력 오류 · ${yeoya(s.ans)} 함`}
+  return{k:`D-1 ${'①②'[j]}`,lab:`${'①②'[j]} print(${s.e})`,mine:m||'(미응답)',ans:s.ans,ok:!w,why:w}})};
+ D1.pt=D1.sub.filter(s=>s.ok).length;items.push(...D1.sub);
  const d2=ans.D2||['',''];
- const D2={code:g.D2.code,sub:g.D2.blanks.map((b,j)=>{const m=d2[j]||'',ok=m===b.ans;return{k:`D-2 빈칸 ${b.no}`,lab:`빈칸 ${b.no}`,mine:m||'(미응답)',ans:b.ans,ok,why:ok?'':m?`빈칸에 넣는 코드 선택 오류 · ${codeYeoya(b.ans)} 함`:'미응답'}})};
- D2.pt=D2.sub.filter(s=>s.ok).length;D2.max=2;items.push(...D2.sub);
+ const D2={code:g.D2.code,sub:g.D2.blanks.map((b,j)=>{const m=d2[j]||'',ok=m===b.ans;return{k:`D-2 빈칸 ${b.no}`,lab:`빈칸 ${b.no}`,mine:m||'(미응답)',ans:b.ans,ok,why:ok?'':m?`빈칸에 넣는 코드 선택 오류 · ${yeoya(b.ans)} 함`:'미응답'}})};
+ D2.pt=D2.sub.filter(s=>s.ok).length;items.push(...D2.sub);
  const sum=a=>a.reduce((x,y)=>x+y.pt,0),tot={a:sum(A),b:sum(B),c:sum(C),d:D1.pt+D2.pt};tot.t=tot.a+tot.b+tot.c+tot.d;
- const wrong=items.filter(x=>!x.ok).map(x=>x.k);
- return{A,B,C,D1,D2,tot,wrong};
+ return{A,B,C,D1,D2,tot,wrong:items.filter(x=>!x.ok).map(x=>x.k)};
 }
 
 
@@ -392,7 +283,7 @@ async function makeKeys(open){
 }
 function mk(base){const h=(fnv(base).toString(36)+fnv(base+'#').toString(36)).toUpperCase().replace(/[^A-Z0-9]/g,'').padEnd(8,'X').slice(0,8);return h.slice(0,4)+'-'+h.slice(4)}
 const vcode=(id,nm,code,c)=>mk([id,nm,code,c,CONFIG.secret].join('|'));
-async function findCode(code){const h=await sha('PA2-code|',code);return CONFIG.codes.find(x=>x.h===h)||null}
+async function findCode(code){const h=await sha('PA3-code|',code);return CONFIG.codes.find(x=>x.h===h)||null}
 
 /* ---------- 공통 ---------- */
 const $=s=>document.querySelector(s);
@@ -403,10 +294,10 @@ const inWin=(t,c)=>!!c&&t>=c.s&&t<=c.e;
 const mark=ok=>ok?'<b style="color:var(--ok)">✔</b>':'<b style="color:var(--bad)">✘</b>';
 const app=$('#app');
 let S=null,VIEW=null;
-const KEY=(id,code)=>'ds_pa2v1_'+id+'_'+code;
+const KEY=(id,code)=>'ds_pa3v1_'+id+'_'+code;
 function save(){try{localStorage.setItem(KEY(S.id,S.code),JSON.stringify(S))}catch(e){}}
 function load(id,code){try{const v=localStorage.getItem(KEY(id,code));return v?JSON.parse(v):null}catch(e){return null}}
-function localDone(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ds_pa2v1_')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.out)a.push(v)}}}catch(e){}return a}
+function localDone(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ds_pa3v1_')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.out)a.push(v)}}}catch(e){}return a}
 function confirmBox(sel,text,yes,yesTxt='네, 제출합니다'){
  $(sel).innerHTML=`<div class="confirm"><p style="margin:0 0 10px;font-weight:600">${text}</p><div class="row"><button class="pri" id="cy">${yesTxt}</button><button id="cn">취소</button></div></div>`;
  $('#cy').onclick=yes;$('#cn').onclick=()=>{$(sel).innerHTML=''};$('#cy').scrollIntoView({block:'nearest'});
@@ -417,7 +308,6 @@ function prog(){
  $('#who').textContent=S&&!VIEW?`${S.id} ${S.nm}`:'';
 }
 const lstHTML=(a,name='num')=>`<div class="lst"><span class="nm">${name} =</span>${a.length?a.map((v,i)=>`<div class="cell"><span class="ix">${i}</span><div class="it">${v}</div></div>`).join(''):'<span class="empty">[ ] 비어 있음</span>'}</div>`;
-function answers(){return{A:S.A.ans,B:S.B.list.map(b=>({cur:b.sub?b.cur:null,ops:b.ops,rs:b.rs,h:b.h})),C:S.C.ans,D1:S.D.d1,D2:S.D.d2}}
 
 function render(){
  if(location.hash==='#teacher'){VIEW='T';prog();return teacher()}
@@ -428,22 +318,26 @@ function render(){
  window.scrollTo({top:0});
 }
 
+/* ---------- 원형 큐 그림 ---------- */
+const qHTML=s=>`<div class="cq"><div class="lst">${s.q.map((v,i)=>`<div class="cell"><span class="ix">[${i}]</span><div class="it ${v==null?'nil':''}">${v==null?'':v}</div><span class="mk">${i===s.f?'<b class="fm">front</b>':''}${i===s.r?'<b class="rm">rear</b>':''}</span></div>`).join('')}<span class="wrap">↩ [0]</span></div><div class="frt">front = ${s.f}, rear = ${s.r}</div></div>`;
+function answers(){return{A:S.A.ans,B:S.B.list.map(b=>({cur:b.sub?b.cur:null,ops:b.ops,rs:b.rs,h:b.h})),C:S.C.ans,D1:S.D.d1,D2:S.D.d2}}
+
 /* ---------- 시작 ---------- */
 function start(){
- app.innerHTML=`<div class="card"><h1>리스트와 집합, 고르고 조작하고 예측하기</h1>
- <p class="mut">이 평가는 네 개의 미션으로 이루어져 있습니다. 학번과 시험 코드에 따라 문제가 다르게 나옵니다. 문항마다 제출하면 다시 풀 수 없습니다. 새로고침을 해도 같은 학번, 이름, 시험 코드를 넣으면 풀던 곳부터 이어집니다.</p>
+ app.innerHTML=`<div class="card"><h1>원형 큐, 판단하고 조작하고 예측하기</h1>
+ <p class="mut">이 평가는 네 개의 미션으로 이루어져 있습니다. 원형 큐의 크기는 수업과 같이 8칸(MAX_SIZE = 8)입니다. 학번과 시험 코드에 따라 문제가 다르게 나옵니다. 문항마다 제출하면 다시 풀 수 없습니다. 새로고침을 해도 같은 학번, 이름, 시험 코드를 넣으면 풀던 곳부터 이어집니다.</p>
  <table><tr><th>미션</th><th>내용</th><th class="n">배점</th></tr>
- <tr><td>A 판단</td><td>상황에 맞는 자료형(리스트·집합)과 이유 고르기 (4문항, 둘 다 맞혀야 1점)</td><td class="n">4점</td></tr>
- <tr><td>B 조작</td><td>리스트 메서드로 목표 리스트 만들기 (2문항)</td><td class="n">6점</td></tr>
- <tr><td>C 예측</td><td>리스트 연산 결과, 집합의 교집합·합집합 쓰기 (3문항, 칸마다 1점)</td><td class="n">6점</td></tr>
- <tr><td>D 코드</td><td>슬라이싱 출력 예측, 빈칸에 알맞은 코드 고르기 (2문항, 칸마다 1점)</td><td class="n">4점</td></tr>
+ <tr><td>A 판단</td><td>원형 큐 그림을 보고 상태(비었음·가득 참·넣고 뺄 수 있음)와 이유 고르기 (4문항, 둘 다 맞혀야 1점)</td><td class="n">4점</td></tr>
+ <tr><td>B 조작</td><td>dequeue, enqueue로 목표 상태 만들기 (2문항, 성공하면 3점)</td><td class="n">6점</td></tr>
+ <tr><td>C 예측</td><td>연산 뒤 꺼낸 값과 front·rear 번호 쓰기 (3문항, 칸마다 1점)</td><td class="n">6점</td></tr>
+ <tr><td>D 코드</td><td>% 계산 출력 예측, 빈칸에 알맞은 코드 고르기 (2문항, 칸마다 1점)</td><td class="n">4점</td></tr>
  <tr><th colspan="2">합계</th><th class="n">20점</th></tr></table>
- <p class="sm"><b>B 조작 규칙</b> : 문항마다 기회가 3번입니다. 첫 번째 기회에 성공하면 3점, 두 번째는 2점, 세 번째는 1점, 실패하면 0점입니다. [처음 상태로]를 누르면 기회를 1번 씁니다.</p>
+ <p class="sm"><b>B 조작 규칙</b> : 목표 상태를 만들어 제출하면 3점입니다. 틀리게 조작했으면 [처음 상태로]를 눌러 몇 번이든 다시 할 수 있고, 점수는 깎이지 않습니다.</p>
  <div class="msg info">시험 중에는 다른 탭과 시크릿 창을 쓰지 않습니다.</div>
  <div class="warn">결과를 구글폼으로 제출하지 않으면 0점 처리됩니다.</div>
  <label class="f" for="sid">학번 (숫자 5자리)</label><input type="text" id="sid" inputmode="numeric" maxlength="5" placeholder="예: 10315" autocomplete="off">
  <label class="f" for="snm">이름</label><input type="text" id="snm" maxlength="10" placeholder="예: 홍길동" autocomplete="off">
- <label class="f" for="scd">시험 코드 (칠판에 적힌 6자리)</label><input type="text" id="scd" maxlength="6" placeholder="예: K7P2QX" autocomplete="off" style="text-transform:uppercase">
+ <label class="f" for="scd">시험 코드 (칠판에 적힌 코드)</label><input type="text" id="scd" maxlength="8" placeholder="예: K7P2QX" autocomplete="off" style="text-transform:uppercase">
  <div id="err"></div>
  <div class="row" style="margin-top:14px"><button class="pri" id="go">평가 시작</button><button id="rv">결과 보기 (공개 후)</button></div></div>`;
  $('#rv').onclick=()=>{VIEW='R';render()};
@@ -452,28 +346,27 @@ function start(){
   const err=m=>$('#err').innerHTML=`<div class="msg bad">${m}</div>`;
   if(!/^\d{5}$/.test(id))return err('학번은 숫자 5자리로 입력합니다.');
   if(!nm)return err('이름을 입력합니다.');
-  if(!/^[A-Z0-9]{6}$/.test(code))return err('시험 코드는 영문 대문자와 숫자 6자리입니다.');
+  if(!/^[A-Z0-9]{6,8}$/.test(code))return err('시험 코드는 영문 대문자와 숫자 6~8자리입니다.');
   let reg=null;try{reg=await findCode(code)}catch(e){return err('이 브라우저에서는 시험을 볼 수 없습니다. 손을 들어 선생님께 알립니다.')}
   if(!reg)return err('등록되지 않은 시험 코드입니다. 칠판의 시험 코드를 다시 확인합니다.');
   const old=load(id,code);
   if(old){if(old.nm!==nm)return err('이 학번은 다른 이름으로 시작한 기록이 있습니다. 처음에 쓴 이름 그대로 입력합니다. 잘 모르겠으면 손을 듭니다.');S=old;return render()}
-  $('#go').disabled=true;$('#go').textContent='문제를 만드는 중입니다…';
-  setTimeout(()=>{const g=gen(id,code),t0=nowStr();
-   S={id,nm,code,cls:reg.c,t0,late:!inWin(t0,reg),step:'A',g,
-    A:{ans:g.A.map(()=>[null,null])},B:{idx:0,list:g.B.map(z=>({cur:z.start.slice(),x:null,ops:0,rs:0,h:[],sub:false}))},
-    C:{idx:0,ans:[]},D:{idx:0,d1:['',''],d2:['','']},out:null};
-   save();render()},30);
+  const g=gen(id,code),t0=nowStr();
+  S={id,nm,code,cls:reg.c,t0,late:!inWin(t0,reg),step:'A',g,
+   A:{ans:g.A.map(()=>[null,null])},B:{idx:0,list:g.B.map(z=>({cur:JSON.parse(JSON.stringify(z.start)),used:[],ops:0,rs:0,h:[],sub:false}))},
+   C:{idx:0,ans:[]},D:{idx:0,d1:['',''],d2:['','']},out:null};
+  save();render();
  };
 }
 
 /* ---------- A ---------- */
 function rA(){
  const it=S.g.A,an=S.A.ans;
- app.innerHTML=`<div class="card"><h2>미션 A. 어떤 자료형을 써야 할까요?</h2>
- <p class="mut">각 상황에 알맞은 자료형을 고르고, 그 이유도 고릅니다. 자료형과 이유를 모두 맞히면 1점입니다.</p>
- ${it.map((x,i)=>`<div class="sit"><p>${i+1}. ${esc(x.t)}</p>
-  <div class="pick">${['L','S'].map(k=>`<button class="${k} ${an[i][0]===k?'sel':''}" data-i="${i}" data-k="${k}">${KN[k]}</button>`).join('')}</div>
-  <div class="rs">${REASONS.map(r=>`<label><input type="radio" name="w${i}" value="${r.k}" ${an[i][1]===r.k?'checked':''}> ${r.t}</label>`).join('')}</div></div>`).join('')}
+ app.innerHTML=`<div class="card"><h2>미션 A. 이 원형 큐는 어떤 상태일까요?</h2>
+ <p class="mut">크기가 8칸인 원형 큐의 그림입니다. 지금 상태를 고르고, 그 이유도 고릅니다. 상태와 이유를 모두 맞히면 1점입니다.</p>
+ ${it.map((x,i)=>`<div class="sit"><p>${i+1}번 원형 큐</p>${qHTML(x)}
+  <div class="pick" style="margin-top:10px">${['E','F','N'].map(k=>`<button class="${an[i][0]===k?'sel':''}" data-i="${i}" data-k="${k}">${STATES[k]}</button>`).join('')}</div>
+  <div class="rs">${REASONS.map(r=>`<label><input type="radio" name="w${i}" value="${r.k}" ${an[i][1]===r.k?'checked':''}> ${esc(r.t)}</label>`).join('')}</div></div>`).join('')}
  <div id="cf"></div>
  <div class="row"><button class="pri" id="sub">미션 A 제출</button><span class="sm mut" id="left"></span></div></div>`;
  const upd=()=>{const n=an.filter(x=>x[0]&&x[1]).length;$('#left').textContent=`${n} / ${it.length} 문항 답함`;$('#sub').disabled=n<it.length};
@@ -485,77 +378,52 @@ function rA(){
 }
 
 /* ---------- B ---------- */
-let OPSEL=null;
 function rB(){
- const n=S.B.idx,z=S.g.B[n],b=S.B.list[n],left=2-b.rs,maxpt=3-b.rs;
- const vals=()=>[...(b.x!=null?[['x',`x (${b.x})`]]:[]),...z.news.map(v=>[v,String(v)])];
- app.innerHTML=`<div class="card"><h2>미션 B-${n+1}. 리스트 num을 목표 모양으로 만들기</h2>
- <p class="mut">아래 버튼으로 리스트 메서드를 실행해 num을 목표 상태와 똑같이 만들고 제출합니다. pop으로 꺼낸 값은 변수 <b>x</b>에 담기고, append·insert로 다시 넣을 수 있습니다.${z.news.length?` 새 값 <b>${z.news.join(', ')}</b>도 넣을 수 있습니다.`:''}</p>
- <p class="sm"><b>${3-left}번째 기회</b>입니다. 지금 성공하면 <b>${maxpt}점</b>입니다. (남은 [처음 상태로] ${left}번)</p>
- <div class="two"><div class="panel"><h3>현재 상태</h3>${lstHTML(b.cur)}<div class="xbox">x = ${b.x==null?'<span class="none">비어 있음</span>':`<div class="it">${b.x}</div>`}</div>
-  ${z.news.length?`<div class="news">새 값 ${z.news.map(v=>`<div class="it">${v}</div>`).join('')}</div>`:''}</div>
-  <div class="panel"><h3>목표 상태</h3>${lstHTML(z.target)}</div></div>
- <div class="opsel">${[['append','append(값)'],['insert','insert(인덱스, 값)'],['remove','remove(값)'],['pop','x = pop()'],['popi','x = pop(인덱스)']].map(([m,t])=>`<button data-m="${m}" class="${OPSEL===m?'sel':''}">${t}</button>`).join('')}</div>
- <div id="par"></div><div id="note"></div>
+ const n=S.B.idx,z=S.g.B[n],b=S.B.list[n];
+ app.innerHTML=`<div class="card"><h2>미션 B-${n+1}. 원형 큐를 목표 상태로 만들기</h2>
+ <p class="mut">[dequeue()]와 [enqueue(값)] 버튼으로 원형 큐를 조작해 <b>칸의 값, front, rear</b>를 모두 목표 상태와 똑같이 만들고 제출합니다. 넣을 값 카드는 한 번씩만 쓸 수 있습니다.</p>
+ <p class="sm">목표 상태를 만들어 제출하면 <b>3점</b>입니다. 틀렸으면 [처음 상태로]를 눌러 다시 해도 점수가 깎이지 않습니다.</p>
+ <div class="panel"><h3>현재 상태</h3>${qHTML(b.cur)}</div>
+ <div class="panel" style="margin-top:10px"><h3>목표 상태</h3>${qHTML(z.target)}</div>
+ <div class="row" style="margin-top:12px"><button id="dq" class="op1">dequeue()</button></div>
+ <p class="sm mut" style="margin:10px 0 4px;font-weight:600">enqueue(값) : 넣을 값을 누릅니다</p>
+ <div class="row">${z.cards.map(v=>`<button class="op1 cd" data-v="${v}" ${b.used.includes(v)?'disabled':''}>enqueue(${v})</button>`).join('')}</div>
+ <div id="note"></div>
  <p class="sm mut" style="margin:10px 0 0">실행한 코드 (조작 <span class="cnt">${b.ops}</span>회)</p>
  <ol class="hist">${b.h.length?b.h.map(x=>`<li>${esc(x)}</li>`).join(''):'<li style="list-style:none;margin-left:-24px" class="mut">아직 없습니다</li>'}</ol>
- <div class="row" style="margin-top:10px"><button id="rs" ${left<=0?'disabled':''}>${left<=0?'기회를 모두 썼습니다':'처음 상태로'}</button></div>
+ <div class="row" style="margin-top:10px"><button id="rs">처음 상태로</button></div>
  <div id="cf"></div>
  <div class="row" style="margin-top:12px"><button class="pri" id="sub">B-${n+1} 제출</button><span class="sm mut">${n+1} / 2 문항</span></div></div>`;
  const note=(m,c='bad')=>$('#note').innerHTML=`<div class="msg ${c}">${m}</div>`;
- const par=()=>{const m=OPSEL,p=$('#par');if(!m)return p.innerHTML='';
-  const len=b.cur.length,ixs=k=>Array.from({length:k},(_,i)=>`<option value="${i}">${i}</option>`).join('');
-  const vs=vals(),vsel=`<label>값<select id="pv">${vs.length?vs.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''):'<option value="">넣을 값이 없습니다</option>'}</select></label>`;
-  let h='';
-  if(m==='append')h=vsel;
-  else if(m==='insert')h=`<label>인덱스<select id="pi">${ixs(len+1)}</select></label>${vsel}`;
-  else if(m==='remove')h=`<label>값<select id="pv">${b.cur.map(v=>`<option value="${v}">${v}</option>`).join('')}</select></label>`;
-  else if(m==='popi')h=`<label>인덱스<select id="pi">${ixs(len)}</select></label>`;
-  p.innerHTML=`<div class="param">${h}<div class="prev" id="pc"></div><button class="pri" id="run">실행</button></div>`;
-  const cur=()=>{const o={m};if($('#pi'))o.i=+$('#pi').value;if($('#pv')){const v=$('#pv').value;o.v=v==='x'?'x':v===''?null:+v}return o};
-  const show=()=>{$('#pc').textContent=opCode(cur())};show();
-  p.querySelectorAll('select').forEach(s=>s.onchange=show);
-  $('#run').onclick=()=>{const o=cur();
-   if((m==='pop'||m==='popi'||m==='remove')&&!b.cur.length)return note('리스트가 비어 있어서 꺼낼 수 없습니다. (IndexError)');
-   if((m==='append'||m==='insert')&&o.v==null)return note('넣을 값이 없습니다. 먼저 pop으로 값을 꺼내 x에 담습니다.');
-   if((m==='append'||m==='insert')&&b.cur.length>=9)return note('더 이상 넣을 수 없습니다. 최대 9개까지 넣을 수 있습니다.');
-   const r=applyOp(b.cur,b.x,o);if(!r)return note('실행할 수 없습니다.');
-   b.cur=r.L;b.x=r.x;b.ops++;b.h.push(opCode(o));save();rB()};
- };
- app.querySelectorAll('.opsel button').forEach(x=>x.onclick=()=>{OPSEL=x.dataset.m;app.querySelectorAll('.opsel button').forEach(y=>y.classList.toggle('sel',y===x));$('#note').innerHTML='';par()});
- par();
- $('#rs').onclick=()=>confirmBox('#cf',`처음 상태로 돌아가면 기회를 1번 씁니다. 이 문항에서 받을 수 있는 최고 점수가 <b>${maxpt-1}점</b>이 됩니다. 처음 상태로 돌아갑니까?`,()=>{
-  b.rs++;b.cur=z.start.slice();b.x=null;b.ops=0;b.h=[];OPSEL=null;save();rB()},'처음 상태로');
+ $('#dq').onclick=()=>{const d=deq(b.cur);if(d.msg)return note('줄이 비었어요. (front == rear 이므로 꺼낼 수 없습니다)');
+  b.cur=d.s;b.ops++;b.h.push(`dequeue() → ${d.out}`);save();rB()};
+ app.querySelectorAll('button.cd').forEach(x=>x.onclick=()=>{const v=+x.dataset.v,e=enq(b.cur,v);
+  if(e.msg)return note('줄이 가득 찼어요. ((rear + 1) % 8 == front 이므로 넣을 수 없습니다)');
+  b.cur=e.s;b.used.push(v);b.ops++;b.h.push(`enqueue(${v})`);save();rB()});
+ $('#rs').onclick=()=>confirmBox('#cf','지금까지 한 조작을 지우고 처음 상태로 돌아갑니까? 점수는 깎이지 않습니다.',()=>{
+  b.rs++;b.cur=JSON.parse(JSON.stringify(z.start));b.used=[];b.ops=0;b.h=[];save();rB()},'처음 상태로');
  $('#sub').onclick=()=>confirmBox('#cf',`제출하면 바꿀 수 없습니다. 지금 상태로 B-${n+1}을 제출합니까?`,()=>{
-  b.sub=true;OPSEL=null;if(S.B.idx<1)S.B.idx++;else S.step='C';save();render()});
+  b.sub=true;if(S.B.idx<1)S.B.idx++;else S.step='C';save();render()});
 }
 
 /* ---------- C ---------- */
 function rC(){
- const n=S.C.idx,c=S.g.C[n];
- let body;
- if(c.kind==='L'){
-  body=`<h2>미션 C-${n+1}. 리스트 연산 결과 예측하기</h2>
-  <p class="mut">아래 코드를 위에서부터 차례대로 실행합니다. 결과를 예측하여 입력합니다. 칸마다 1점입니다.</p>
-  <pre class="py">${esc(`num = ${pyList(c.start)}\n`+c.ops.map(cLine).join('\n'))}</pre>
-  <label class="f" for="c1">① pop()과 pop(인덱스)로 꺼낸 값을 꺼낸 순서대로 씁니다</label><input type="text" id="c1" placeholder="예: 35, 72, 18" autocomplete="off">
-  <label class="f" for="c2">② 모든 코드를 실행한 뒤 num에 남은 값을 앞(0번)부터 씁니다</label><input type="text" id="c2" placeholder="예: 41, 66, 23" autocomplete="off">`;
- }else{
-  body=`<h2>미션 C-${n+1}. 집합 연산 결과 예측하기</h2>
-  <p class="mut">아래 코드의 두 print 결과를 예측하여 입력합니다. 집합은 순서가 없으므로 값만 맞으면 됩니다. 칸마다 1점입니다.</p>
-  <pre class="py">${esc(`set1 = set(${pyList(c.l1)})\nset2 = set(${pyList(c.l2)})\nprint(set1 & set2)     # ①\nprint(set1 | set2)     # ②`)}</pre>
-  <label class="f" for="c1">① print(set1 & set2)의 결과에 들어 있는 값</label><input type="text" id="c1" placeholder="예: 32, 58" autocomplete="off">
-  <label class="f" for="c2">② print(set1 | set2)의 결과에 들어 있는 값</label><input type="text" id="c2" placeholder="예: 15, 32, 47, 58" autocomplete="off">`;
- }
- app.innerHTML=`<div class="card">${body}<p class="sm mut">숫자는 쉼표 또는 띄어쓰기로 구분합니다.</p><div id="err"></div><div id="cf"></div>
+ const n=S.C.idx,c=S.g.C[n],opt=`<option value="">선택</option>`+Array.from({length:8},(_,i)=>`<option>${i}</option>`).join('');
+ app.innerHTML=`<div class="card"><h2>미션 C-${n+1}. 연산 결과 예측하기</h2>
+ <p class="mut">아래 원형 큐(MAX_SIZE = 8)에서 코드를 위에서부터 차례대로 실행합니다. 결과를 예측하여 입력합니다. 칸마다 1점입니다.</p>
+ <div class="panel"><h3>시작 상태</h3>${qHTML(c.start)}</div>
+ <pre class="py">${esc(c.ops.map(opLine).join('\n'))}</pre>
+ <label class="f" for="c1">① dequeue()로 꺼낸 값을 꺼낸 순서대로 씁니다</label><input type="text" id="c1" placeholder="예: 35, 72" autocomplete="off">
+ <p class="f" style="margin-bottom:4px">② 모든 코드를 실행한 뒤 front와 rear의 값을 고릅니다 (둘 다 맞혀야 1점)</p>
+ <div class="row"><label>front <select id="cf1">${opt}</select></label><label>rear <select id="cr1">${opt}</select></label></div>
+ <p class="sm mut">숫자는 쉼표 또는 띄어쓰기로 구분합니다.</p><div id="err"></div><div id="cf"></div>
  <div class="row"><button class="pri" id="sub">C-${n+1} 제출</button><span class="sm mut">${n+1} / 3 문항</span></div></div>`;
  $('#sub').onclick=()=>{
-  const a=nums($('#c1').value),b=nums($('#c2').value);
-  if(!a.length||!b.length)return $('#err').innerHTML='<div class="msg bad">두 칸을 모두 입력해야 합니다.</div>';
+  const a=nums($('#c1').value),f=$('#cf1').value,r=$('#cr1').value;
+  if(!a.length||f===''||r==='')return $('#err').innerHTML='<div class="msg bad">①, ②를 모두 입력해야 합니다.</div>';
   $('#err').innerHTML='';
   confirmBox('#cf','제출하면 답을 바꿀 수 없습니다. 제출합니까?',()=>{
-   S.C.ans[n]=c.kind==='L'?{o:a,f:b}:{i:a,u:b};
-   if(S.C.idx<2)S.C.idx++;else S.step='D';save();render()});
+   S.C.ans[n]={o:a,fr:[+f,+r]};if(S.C.idx<2)S.C.idx++;else S.step='D';save();render()});
  };
 }
 
@@ -564,9 +432,9 @@ function rD(){
  if(S.D.idx===0){
   const d=S.g.D1;
   app.innerHTML=`<div class="card"><h2>미션 D-1. 코드 실행 결과 예측하기</h2>
-  <p class="mut">아래 코드를 실행했을 때 두 print의 출력 결과를 예측하여 입력합니다. 파이썬이 출력하는 모양 그대로(대괄호 포함) 씁니다. 각 1점입니다.</p>
+  <p class="mut">아래 코드를 실행했을 때 두 print의 출력 결과를 예측하여 입력합니다. 각 1점입니다.</p>
   <pre class="py">${esc(d.code)}</pre>
-  ${d.items.map((s,j)=>`<label class="f" for="d${j}">${'①②'[j]} print(${esc(s.e)})의 출력 결과</label><input type="text" id="d${j}" placeholder="예: [10, 20]" autocomplete="off">`).join('')}
+  ${d.items.map((s,j)=>`<label class="f" for="d${j}">${'①②'[j]} print(${esc(s.e)})의 출력 결과</label><input type="text" id="d${j}" placeholder="${j?'예: True':'예: 3'}" autocomplete="off">`).join('')}
   <div id="err"></div><div id="cf"></div>
   <div class="row"><button class="pri" id="sub">D-1 제출</button><span class="sm mut">1 / 2 문항</span></div></div>`;
   $('#sub').onclick=()=>{const a=$('#d0').value.trim(),b=$('#d1').value.trim();
@@ -575,8 +443,8 @@ function rD(){
  }else{
   const d=S.g.D2;
   const html=esc(d.code).replace(/\[\[(\d)\]\]/g,(_,k)=>`<span class="blank">빈칸 ${k}</span>`);
-  app.innerHTML=`<div class="card"><h2>미션 D-2. 빈칸에 알맞은 코드 고르기</h2>
-  <p class="mut">주석(#)에 적힌 대로 동작하도록 빈칸에 들어갈 코드를 고릅니다. 각 1점입니다.</p>
+  app.innerHTML=`<div class="card"><h2>미션 D-2. 원형 큐 함수의 빈칸 고르기</h2>
+  <p class="mut">수업에서 만든 원형 큐 함수입니다. MAX_SIZE = 8, queue, front, rear를 씁니다. 주석(#)에 적힌 대로 동작하도록 빈칸에 들어갈 코드를 고릅니다. 각 1점입니다.</p>
   <pre class="py">${html}</pre>
   ${d.blanks.map((b,i)=>`<label class="f" for="b${i}">빈칸 ${b.no}</label><select id="b${i}"><option value="">선택합니다</option>${b.opts.map(o=>`<option ${S.D.d2[i]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`).join('')}
   <div id="cf"></div>
@@ -617,7 +485,7 @@ async function rE(){
 /* ---------- 결과 읽기 (학생 [결과 보기], 교사용 공통) ---------- */
 function parseResults(text){
  text=String(text).replace(/["“”]/g,'');
- const re=/#\s*PA\s*\|\s*(\d{5})\s*\|\s*([^|\n]+?)\s*\|\s*([A-Za-z0-9]{6})\s*\|\s*([A-Za-z0-9_\-\s]+?)\s*\|\s*([A-Za-z0-9]{4}-[A-Za-z0-9]{4})/g;
+ const re=/#\s*PA\s*\|\s*(\d{5})\s*\|\s*([^|\n]+?)\s*\|\s*([A-Za-z0-9]{6,8})\s*\|\s*([A-Za-z0-9_\-\s]+?)\s*\|\s*([A-Za-z0-9]{4}-[A-Za-z0-9]{4})/g;
  const out=[];let m;while(m=re.exec(text))out.push({id:m[1],nm:m[2].trim(),code:m[3].toUpperCase(),c:m[4].replace(/\s+/g,''),v:m[5].toUpperCase()});
  return out;
 }
@@ -629,26 +497,25 @@ async function openRow(r,priv){
 }
 function detailHTML(r,teacherMode){
  const g=gen(r.id,r.code),G=grade(g,r.p.ans),same=G.tot.t===r.p.s[4];
- const row=(k,lab,mine,ans,ok,why)=>`<tr><td>${esc(lab)}</td><td>${esc(mine)}</td><td>${esc(ans)}</td><td>${mark(ok)}</td><td class="why">${esc(why||'')}</td></tr>`;
+ const row=(lab,mine,ans,ok,why)=>`<tr><td>${esc(lab)}</td><td>${esc(mine)}</td><td>${esc(ans)}</td><td>${mark(ok)}</td><td class="why">${esc(why||'')}</td></tr>`;
  const TH='<tr><th>문항</th><th>학생 답</th><th>정답</th><th>결과</th><th>오답 사유</th></tr>';
  const sum=G.wrong.length?`오답 ${G.wrong.length}개: ${G.wrong.join(', ')}`:'오답 없음';
  return`<div class="card"><h2>${esc(r.id)} ${esc(r.nm)} 문항별 결과</h2>
  ${teacherMode?`<div class="msg ${same?'ok':'bad'}">다시 채점한 점수 ${G.tot.t}점 (A ${G.tot.a} · B ${G.tot.b} · C ${G.tot.c} · D ${G.tot.d}) · 제출한 점수 ${r.p.s[4]}점 · ${same?'일치':'불일치'}</div>`
   :`<div class="sc"><div>A<b>${G.tot.a}</b>/ 4</div><div>B<b>${G.tot.b}</b>/ 6</div><div>C<b>${G.tot.c}</b>/ 6</div><div>D<b>${G.tot.d}</b>/ 4</div><div class="t">총점<b>${G.tot.t}</b>/ 20</div></div>`}
  <p><b>${esc(sum)}</b></p>
- <h3>A. 자료형 판단 (${G.tot.a} / 4점)</h3><div class="scroll"><table>${TH}${G.A.map((x,i)=>row(x.k,`${i+1}. ${x.t}`,x.mine,x.ans,x.ok,x.why)).join('')}</table></div>
- <h3>B. 목표 리스트 만들기 (${G.tot.b} / 6점)</h3>
- ${G.B.map((x,i)=>`<p style="margin:10px 0 4px;font-weight:600">B-${i+1} ${mark(x.ok)} ${x.pt} / 3점 · ${x.ok?`${x.rs+1}번째 기회에 성공`:'실패'} · 처음 상태로 ${x.rs}회</p>
-  <div class="scroll"><table><tr><td>처음 num</td><td>${pyList(x.start)}${x.news.length?` · 새 값 ${x.news.join(', ')}`:''}</td></tr><tr><td>목표 num</td><td>${pyList(x.target)}</td></tr><tr><td>제출한 num</td><td>${pyList(x.mine)}</td></tr>
-  <tr><td>조작</td><td>마지막 기회 ${x.ops}회 (가장 적은 횟수 ${x.min}회)</td></tr>${x.why?`<tr><td>오답 사유</td><td class="why">${esc(x.why)}</td></tr>`:''}</table></div>
+ <h3>A. 상태 판단 (${G.tot.a} / 4점)</h3><div class="scroll"><table>${TH}${G.A.map((x,i)=>row(`${i+1}. front ${x.st.f}, rear ${x.st.r}, ${pyList(x.st.q)}`,x.mine,x.ans,x.ok,x.why)).join('')}</table></div>
+ <h3>B. 목표 상태 만들기 (${G.tot.b} / 6점)</h3>
+ ${G.B.map((x,i)=>`<p style="margin:10px 0 4px;font-weight:600">B-${i+1} ${mark(x.ok)} ${x.pt} / 3점 · ${x.ok?'성공':'실패'} · 처음 상태로 ${x.rs}회</p>
+  <div class="scroll"><table><tr><td>처음</td><td>${stTxt(x.z.start)}</td></tr><tr><td>목표</td><td>${stTxt(x.z.target)}</td></tr><tr><td>제출</td><td>${x.mine?stTxt(x.mine):'(미응답)'}</td></tr>
+  <tr><td>조작</td><td>마지막 기회 ${x.ops}회 (가장 적은 횟수 ${x.z.min}회)</td></tr>${x.why?`<tr><td>오답 사유</td><td class="why">${esc(x.why)}</td></tr>`:''}</table></div>
   ${teacherMode&&x.h.length?`<details><summary class="sm">실행한 코드 보기</summary><ol class="hist">${x.h.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></details>`:''}`).join('')}
  <h3>C. 연산 결과 예측 (${G.tot.c} / 6점)</h3>
- ${G.C.map((x,i)=>{const c=g.C[i];const code=c.kind==='L'?`num = ${pyList(c.start)}\n`+c.ops.map(cLine).join('\n'):`set1 = set(${pyList(c.l1)})\nset2 = set(${pyList(c.l2)})\nprint(set1 & set2)\nprint(set1 | set2)`;
-  return`<p style="margin:10px 0 4px;font-weight:600">C-${i+1} ${c.kind==='L'?'리스트':'집합'} (${x.pt} / 2점)</p><pre class="py">${esc(code)}</pre><div class="scroll"><table>${TH}${x.sub.map(s=>row(s.k,s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div>`}).join('')}
+ ${G.C.map((x,i)=>{const c=g.C[i];return`<p style="margin:10px 0 4px;font-weight:600">C-${i+1} (${x.pt} / 2점) · 시작: ${stTxt(c.start)}</p><pre class="py">${esc(c.ops.map(opLine).join('\n'))}</pre><div class="scroll"><table>${TH}${x.sub.map(s=>row(s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div>`}).join('')}
  <h3>D-1. 출력 결과 예측 (${G.D1.pt} / 2점)</h3><pre class="py">${esc(G.D1.code)}</pre>
- <div class="scroll"><table>${TH}${G.D1.sub.map(s=>row(s.k,s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div>
+ <div class="scroll"><table>${TH}${G.D1.sub.map(s=>row(s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div>
  <h3>D-2. 빈칸 고르기 (${G.D2.pt} / 2점)</h3><pre class="py">${esc(G.D2.code).replace(/\[\[(\d)\]\]/g,(_,k)=>`<span class="blank">빈칸 ${k}</span>`)}</pre>
- <div class="scroll"><table>${TH}${G.D2.sub.map(s=>row(s.k,s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div></div>`;
+ <div class="scroll"><table>${TH}${G.D2.sub.map(s=>row(s.lab,s.mine,s.ans,s.ok,s.why)).join('')}</table></div></div>`;
 }
 
 /* ---------- 학생 [결과 보기] ---------- */
@@ -676,7 +543,7 @@ function resultView(){
 /* ---------- 교사용 ---------- */
 const PWP='PA1-teacher|';
 let T={ok:false,priv:null,rows:[]};
-try{T.ok=sessionStorage.getItem('pa2_t')===CONFIG.pw}catch(e){}
+try{T.ok=sessionStorage.getItem('pa3_t')===CONFIG.pw}catch(e){}
 async function teacher(){
  $('#who').textContent='교사용';
  if(!T.ok){
@@ -684,7 +551,7 @@ async function teacher(){
   <form id="pf"><label class="f" for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password">
   <div id="pe"></div><div class="row" style="margin-top:12px"><button class="pri" type="submit">확인</button><a class="btn" href="#">학생 화면으로</a></div></form></div>`;
   $('#pf').onsubmit=async e=>{e.preventDefault();let h='';try{h=await sha(PWP,$('#pw').value)}catch(err){}
-   if(h&&h===CONFIG.pw){T.ok=true;try{sessionStorage.setItem('pa2_t',h)}catch(err){}teacher()}
+   if(h&&h===CONFIG.pw){T.ok=true;try{sessionStorage.setItem('pa3_t',h)}catch(err){}teacher()}
    else $('#pe').innerHTML='<div class="msg bad">비밀번호가 맞지 않습니다.</div>'};
   $('#pw').focus();return;
  }
@@ -741,8 +608,8 @@ async function teacher(){
  $('#cmk').onclick=async()=>{const out=[],list=[];
   for(const d of $('#crows').children){const c=d.querySelector('.cc').value.trim(),k=d.querySelector('.ck').value.trim().toUpperCase(),dt=d.querySelector('.cd').value.trim(),s=d.querySelector('.cs').value.trim(),e=d.querySelector('.ce').value.trim();
    if(!c&&!k)continue;
-   if(!/^[A-Z0-9]{6}$/.test(k)||!/^\d{4}-\d{2}-\d{2}$/.test(dt)||!/^\d{2}:\d{2}$/.test(s)||!/^\d{2}:\d{2}$/.test(e))return $('#cout').innerHTML='<div class="msg bad">시험 코드는 6자리, 날짜는 2026-12-09, 시각은 09:00 모양으로 씁니다.</div>';
-   out.push(`{h:'${await sha('PA2-code|',k)}',c:'${c.replace(/'/g,'')}',s:'${dt} ${s}',e:'${dt} ${e}'}`);list.push(`${c} ${k} ${dt} ${s}~${e}`)}
+   if(!/^[A-Z0-9]{6,8}$/.test(k)||!/^\d{4}-\d{2}-\d{2}$/.test(dt)||!/^\d{2}:\d{2}$/.test(s)||!/^\d{2}:\d{2}$/.test(e))return $('#cout').innerHTML='<div class="msg bad">시험 코드는 6~8자리, 날짜는 2026-12-09, 시각은 09:00 모양으로 씁니다.</div>';
+   out.push(`{h:'${await sha('PA3-code|',k)}',c:'${c.replace(/'/g,'')}',s:'${dt} ${s}',e:'${dt} ${e}'}`);list.push(`${c} ${k} ${dt} ${s}~${e}`)}
   $('#cout').innerHTML=`<p class="sm">index.html에 넣을 줄</p><pre class="py" style="user-select:all;white-space:pre-wrap">codes:[${out.join(',')}],</pre><p class="sm">명단 (따로 보관)</p><pre class="py" style="user-select:all;white-space:pre-wrap">${esc(list.join('\n'))}</pre>`};
  $('#opmk').onclick=async()=>{const v=$('#nop').value.trim();if(v.length<8||!/[A-Za-z]/.test(v)||!/\d/.test(v))return $('#opout').innerHTML='<div class="msg bad">영문과 숫자를 섞어 8자리 이상으로 정합니다.</div>';
   $('#opout').innerHTML=`<pre class="py" style="user-select:all;white-space:pre-wrap">${await makeKeys(v)}</pre>`};
